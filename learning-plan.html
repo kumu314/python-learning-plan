@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 十周学习计划 · 上海二手房数据分析</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe4;
+    --paper-2:#ece5d6;
+    --ink:#212a33;
+    --ink-soft:#5a646e;
+    --line:#d8cfb9;
+    --accent:#d6452f;      /* 上海砖红 */
+    --accent-2:#2f5d8a;    /* 数据蓝 */
+    --teal:#2c7a6b;
+    --gold:#b98a2e;
+    --white:#fffdf8;
+    --shadow:0 1px 0 rgba(33,42,51,.06), 0 12px 30px -18px rgba(33,42,51,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"IBM Plex Sans",system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.65;
+    background-image:
+      radial-gradient(circle at 15% 12%, rgba(214,69,47,.06), transparent 38%),
+      radial-gradient(circle at 85% 30%, rgba(47,93,138,.07), transparent 42%),
+      repeating-linear-gradient(0deg, transparent 0 31px, rgba(33,42,51,.025) 31px 32px);
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .serif{font-family:"Fraunces",serif}
+
+  /* ===== Hero ===== */
+  header{
+    padding:64px 0 40px;
+    border-bottom:2px solid var(--ink);
+    position:relative;
+  }
+  .kicker{
+    display:flex;align-items:center;gap:12px;
+    font-family:"IBM Plex Mono",monospace;font-size:.78rem;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+    margin-bottom:22px;
+  }
+  .kicker::before{content:"";width:34px;height:2px;background:var(--accent)}
+  h1{
+    font-family:"Fraunces",serif;font-weight:700;
+    font-size:clamp(2.4rem,6vw,4.2rem);
+    line-height:1.02;letter-spacing:-.02em;
+    color:var(--ink);max-width:900px;
+  }
+  h1 .accent{color:var(--accent);font-style:italic;font-weight:600}
+  .hero-sub{
+    margin-top:22px;max-width:640px;color:var(--ink-soft);font-size:1.05rem;
+  }
+  .hero-meta{
+    margin-top:30px;display:flex;flex-wrap:wrap;gap:12px;
+    font-family:"IBM Plex Mono",monospace;font-size:.8rem;
+  }
+  .chip{
+    border:1px solid var(--line);background:var(--white);
+    padding:6px 14px;border-radius:999px;color:var(--ink);
+    box-shadow:var(--shadow);
+  }
+  .chip b{color:var(--accent);font-weight:600}
+
+  /* ===== Progress strip ===== */
+  .progress-block{
+    margin:34px 0 8px;padding:22px 24px;background:var(--ink);color:var(--paper);
+    border-radius:14px;
+  }
+  .progress-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .progress-head .t{font-family:"Fraunces",serif;font-size:1.15rem;font-weight:600}
+  .progress-head .s{font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:#f0e6d2;letter-spacing:.06em}
+  .track{display:flex;gap:6px}
+  .seg{flex:1;height:12px;background:#3a4754;border-radius:6px;position:relative;overflow:hidden;cursor:pointer;transition:transform .15s}
+  .seg:hover{transform:scaleY(1.25)}
+  .seg::after{content:"";position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
+  .seg.done::after{transform:scaleX(1)}
+  .seg-label{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-family:"IBM Plex Mono",monospace;font-size:.62rem;color:#c9bfa8;white-space:nowrap}
+  .progress-foot{margin-top:26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:#e8ddc6}
+  .counter{color:var(--paper)}
+  .counter b{color:#ffb4a6;font-weight:600}
+  .reset-btn{
+    background:none;border:1px solid #4a5968;color:#e8ddc6;font-family:"IBM Plex Mono",monospace;font-size:.72rem;
+    padding:6px 12px;border-radius:8px;cursor:pointer;transition:.2s;
+  }
+  .reset-btn:hover{background:#33404d;border-color:#6a7b8c}
+
+  /* ===== Section headings ===== */
+  .section-head{display:flex;align-items:center;gap:16px;margin:56px 0 26px}
+  .section-head .no{
+    font-family:"Fraunces",serif;font-weight:700;font-size:1.6rem;color:var(--accent);line-height:1;
+  }
+  .section-head h2{font-family:"Fraunces",serif;font-weight:700;font-size:1.7rem;letter-spacing:-.01em}
+  .section-head::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* ===== Week cards ===== */
+  .weeks{display:flex;flex-direction:column;gap:22px}
+  .week{
+    background:var(--white);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);overflow:hidden;position:relative;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .week:hover{transform:translateY(-3px);box-shadow:0 1px 0 rgba(33,42,51,.06),0 22px 44px -20px rgba(33,42,51,.4)}
+  .week-top{
+    display:flex;align-items:center;gap:18px;padding:20px 26px;cursor:pointer;
+    border-bottom:1px solid var(--line);
+  }
+  .week-num{
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.8rem;color:var(--paper);
+    background:var(--ink);border-radius:9px;padding:8px 10px;min-width:52px;text-align:center;line-height:1;
+  }
+  .week-num small{display:block;font-size:.58rem;color:#c9bfa8;margin-top:4px}
+  .week-titles{flex:1}
+  .week-titles h3{font-family:"Fraunces",serif;font-weight:700;font-size:1.35rem;letter-spacing:-.01em}
+  .week-titles .tag{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--accent-2);letter-spacing:.05em;margin-top:2px;display:block}
+  .week-goal{font-size:.88rem;color:var(--ink-soft);margin-top:4px}
+  .week-toggle{
+    font-family:"IBM Plex Mono",monospace;font-size:1.2rem;color:var(--ink-soft);
+    transition:transform .3s;line-height:1;
+  }
+  .week.open .week-toggle{transform:rotate(90deg)}
+  .week-body{display:none;padding:8px 26px 26px}
+  .week.open .week-body{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+  .pillars{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:18px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .pillar{padding:16px 20px}
+  .pillar + .pillar{border-left:1px solid var(--line)}
+  .pillar:nth-child(3){border-top:1px solid var(--line)}
+  .pillar:nth-child(4){border-top:1px solid var(--line)}
+  .pillar-head{display:flex;align-items:center;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+  .pillar .dot{width:9px;height:9px;border-radius:2px}
+  .pillar ul{list-style:none}
+  .pillar li{font-size:.92rem;padding:4px 0 4px 18px;position:relative;color:var(--ink)}
+  .pillar li::before{content:"›";position:absolute;left:2px;color:var(--accent);font-weight:600}
+  .pillar .note{font-size:.8rem;color:var(--ink-soft);margin-top:6px;font-style:italic}
+
+  .pillar.course .dot{background:var(--accent-2)}
+  .pillar.practice .dot{background:var(--gold)}
+  .pillar.build .dot{background:var(--teal)}
+  .pillar.review .dot{background:var(--accent)}
+
+  /* ===== Final project ===== */
+  .final{
+    background:var(--ink);color:var(--paper);border-radius:18px;padding:34px;margin-top:14px;position:relative;overflow:hidden;
+  }
+  .final::before{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(214,69,47,.35),transparent 70%)}
+  .final h3{font-family:"Fraunces",serif;font-weight:700;font-size:1.7rem;margin-bottom:8px}
+  .final .sub{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:#ffb4a6;letter-spacing:.08em;margin-bottom:18px}
+  .final .flow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .flow .step{
+    background:#2c3742;border:1px solid #3a4754;border-radius:10px;padding:12px 16px;flex:1;min-width:150px;
+  }
+  .flow .step .k{font-family:"IBM Plex Mono",monospace;font-size:.66rem;color:#c9bfa8;letter-spacing:.08em;display:block;margin-bottom:4px}
+  .flow .step .v{font-size:.9rem;font-weight:600}
+  .final .out{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .final .out .o{border:1px dashed #5a6977;border-radius:999px;padding:6px 14px;font-size:.82rem;color:#e8ddc6}
+
+  /* ===== Milestones ===== */
+  .milestones{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:10px}
+  .mile{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+  .mile .n{font-family:"Fraunces",serif;font-weight:700;font-size:1.9rem;color:var(--accent);line-height:1}
+  .mile .t{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.08em;color:var(--ink-soft);margin:6px 0 8px;text-transform:uppercase}
+  .mile p{font-size:.86rem;color:var(--ink-soft)}
+
+  /* ===== Footer ===== */
+  footer{border-top:2px solid var(--ink);margin-top:64px;padding:30px 0 60px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--ink-soft)}
+  footer .left{max-width:560px}
+  footer b{color:var(--ink)}
+
+  @media (max-width:640px){
+    .pillars{grid-template-columns:1fr}
+    .pillar + .pillar{border-left:none;border-top:1px solid var(--line)}
+    .pillar:nth-child(3){border-top:1px solid var(--line)}
+    .week-top{flex-wrap:wrap}
+    .hero-meta{gap:8px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">A 10-Week Roadmap · Zero to Project</div>
+    <h1>Python 十周学习计划<br><span class="accent">最终交付 · 上海二手房数据分析</span></h1>
+    <p class="hero-sub">
+      面向<strong>零基础</strong>学习者的完整路线图。每周涵盖 <b style="color:var(--accent-2)">课程学习 → 针对性练习 → 代码作品 → 复盘检查点</b> 四个环节，
+      用 10 周时间从零开始，最终独立完成一个可展示的上海二手房数据分析项目。
+    </p>
+    <div class="hero-meta">
+      <span class="chip">⏱ 总计 <b>70 小时</b> 左右</span>
+      <span class="chip">📁 工具 <b>Python 3 · Anaconda · VS Code</b></span>
+      <span class="chip">📊 核心库 <b>pandas · matplotlib</b></span>
+      <span class="chip">🎯 产出 <b>1 个完整项目</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 进度条 -->
+  <section class="progress-block">
+    <div class="progress-head">
+      <span class="t">学习进度打卡</span>
+      <span class="s">点击每格标记已完成 · 自动保存在本机浏览器</span>
+    </div>
+    <div class="track" id="track"></div>
+    <div class="progress-foot">
+      <span class="counter">已完成 <b id="doneCount">0</b> / 10 周</span>
+      <button class="reset-btn" id="resetBtn">重置进度</button>
+    </div>
+  </section>
+
+  <!-- 里程碑总览 -->
+  <div class="section-head"><span class="no">①</span><h2>十周通关路线</h2></div>
+  <div class="milestones">
+    <div class="mile"><div class="n">W1–W5</div><div class="t">基础语法</div><p>环境搭建、流程控制、数据结构、函数模块、文件与异常 —— 打牢 Python 地基。</p></div>
+    <div class="mile"><div class="n">W6–W7</div><div class="t">数据分析</div><p>掌握 pandas 数据清洗与 matplotlib 可视化，数据处理与表达的核心能力。</p></div>
+    <div class="mile"><div class="n">W8–W10</div><div class="t">实战项目</div><p>围绕上海二手房数据，完成获取 → 清洗 → 分析 → 可视化 → 结论汇报全流程。</p></div>
+    <div class="mile"><div class="n">W10</div><div class="t">成果交付</div><p>一份数据报告 + 可运行代码 + 演示图表，成为可写进简历的作品。</p></div>
+  </div>
+
+  <!-- 每周计划 -->
+  <div class="section-head"><span class="no">②</span><h2>每周详细安排</h2></div>
+  <div class="weeks" id="weeks"></div>
+
+  <!-- 最终项目 -->
+  <div class="section-head"><span class="no">③</span><h2>最终交付 · 上海二手房数据分析</h2></div>
+  <div class="final">
+    <h3>W10 项目实战</h3>
+    <div class="sub">SHANGHAI SECOND-HAND HOUSING · ANALYSIS PROJECT</div>
+    <p style="font-size:.95rem;color:#e8ddc6">
+      将前 9 周所学串联，完成一个真实数据分析项目。建议使用公开的上海二手房数据集（如链家/安居客公开样例、Kaggle 数据集或课程提供的 CSV），
+      全程在 Jupyter Notebook 中推进，最终产出可复现的分析报告。
+    </p>
+    <div class="flow">
+      <div class="step"><span class="k">STEP 1</span><span class="v">数据获取</span></div>
+      <div class="step"><span class="k">STEP 2</span><span class="v">数据清洗</span></div>
+      <div class="step"><span class="k">STEP 3</span><span class="v">分析建模</span></div>
+      <div class="step"><span class="k">STEP 4</span><span class="v">可视化呈现</span></div>
+      <div class="step"><span class="k">STEP 5</span><span class="v">结论汇报</span></div>
+    </div>
+    <div class="out">
+      <span class="o">区域均价 TOP 榜</span>
+      <span class="o">价格分布直方图</span>
+      <span class="o">面积-价格散点关系</span>
+      <span class="o">户型占比分析</span>
+      <span class="o">购房建议结论</span>
+    </div>
+  </div>
+
+  <footer>
+    <div class="left">
+      <b>学习建议</b>：每天保持 1 小时编码，关键不是“看完”而是“敲过”。遇到报错先自己读错误信息，再查资料。
+      每周复盘时对照检查点，<b>未达标就返回补强</b>，不必赶进度。
+    </div>
+    <div>Python 10-Week Roadmap · 上海二手房数据分析</div>
+  </footer>
+</div>
+
+<script>
+/* ===== 数据定义 ===== */
+const weeks = [
+  {
+    n:1, t:"Python 环境与基础语法", tag:"基础 · BASICS",
+    goal:"本机跑通 Python，写出第一个程序，掌握变量、数据类型与输入输出。",
+    course:["安装 Python / Anaconda 与环境变量配置","认识 VS Code 与 Jupyter Notebook","变量、赋值与数据类型（int / float / str / bool）","print 输出、input 输入、类型转换与字符串拼接"],
+    practice:["用 input 完成 BMI 指数计算器","温度摄氏↔华氏互相转换","编写自我介绍并打印，练习 print 的多种用法"],
+    build:"个人名片生成器：输入姓名、年龄、城市，输出一张格式化名片卡片。",
+    buildNote:"巩固变量、类型与格式化输出",
+    review:["能独立安装并运行 Python 程序","能区分 4 种基础数据类型并做类型转换","能解释 print 与 input 的作用"
+  ]},
+  {
+    n:2, t:"流程控制：条件与循环", tag:"逻辑 · LOGIC",
+    goal:"用 if 判断和 for/while 循环控制程序走向，解决“需要判断和重复”的问题。",
+    course:["if / elif / else 条件判断与比较运算","for 循环与 range","while 循环与 break / continue","循环嵌套与常见逻辑陷阱"],
+    practice:["打印 9×9 乘法表","猜数字游戏（随机+判断+循环）","用循环求 1–100 内的奇数和与素数"],
+    build:"升级版猜数字游戏：记录猜测次数、限定 7 次机会、提示偏大偏小。",
+    buildNote:"综合运用分支 + 循环 + random",
+    review:["能独立写出 if-elif-else 判断","能区分 for 与 while 的适用场景","能读懂并修改含 break/continue 的循环体"
+  ]},
+  {
+    n:3, t:"数据结构：列表与字典", tag:"容器 · CONTAINERS",
+    goal:"掌握四种核心容器，学会用它们组织批量数据。",
+    course:["list 列表：增删改查、切片与推导式","tuple 元组的特点与用途","dict 字典：键值对、遍历与方法","set 集合：去重与集合运算"],
+    practice:["学生成绩管理：存入列表并求和、求平均","用字典记录联系人并支持查询","用集合给一段文本去重"],
+    build:"简易待办清单：用 list + dict 实现添加、勾选、删除、展示。",
+    buildNote:"综合驾驭列表与字典",
+    review:["能说出四种容器的区别与典型场景","能对列表做切片、排序、推导式","能遍历并修改字典"
+  ]},
+  {
+    n:4, t:"函数与模块复用", tag:"结构化 · STRUCTURE",
+    goal:"把重复代码封装成函数，学会使用标准库，让程序更整洁、可复用。",
+    course:["函数定义、参数与返回值","默认参数、关键字参数、可变参数","模块与包的导入（import / from）","常用标准库：os、math、random、datetime"],
+    practice:["把前几周的小工具改写成函数版","编写万能换算函数（长度/重量/汇率）","用 random 做一个随机抽奖器"],
+    build:"复利计算器 + 抽奖程序：用函数封装计算逻辑，支持参数化调用。",
+    buildNote:"强化函数封装与模块思维",
+    review:["能独立设计带参数和返回值的函数","能理解局部变量与全局变量的区别","能使用至少 3 个标准库模块"
+  ]},
+  {
+    n:5, t:"文件读写与异常处理", tag:"持久化 · I/O",
+    goal:"让程序能读写文件和保存数据，并学会优雅地处理程序错误。",
+    course:["文件的打开、读取与写入（open / with）","CSV 与 JSON 格式的读写","try / except / finally 异常处理","数据持久化的基本思想"],
+    practice:["读写一个 CSV 成绩单文件","用 JSON 保存并读取配置","故意制造异常并用 try-except 捕获"],
+    build:"记账本（CSV 存储版）：实现记一笔、查看账单、统计总支出。",
+    buildNote:"文件存储 + 异常容错，为数据分析打基础",
+    review:["能读写文本 / CSV / JSON 文件","能处理文件不存在等异常而不让程序崩溃","理解 with 语句自动释放资源的优点"
+  ]},
+  {
+    n:6, t:"数据分析入门：NumPy 与 pandas", tag:"ANALYSIS · 分析",
+    goal:"安装数据分析环境，掌握 pandas 的 Series 与 DataFrame，能读取并清洗表格数据。",
+    course:["安装 Anaconda 与核心库","Series 与 DataFrame 基本操作","读取 CSV：read_csv 与数据类型检查","数据清洗：缺失值、重复值、类型转换、筛选排序分组"],
+    practice:["用 pandas 读取样例数据并查看结构","处理缺失值和重复值","按列分组统计（groupby）"],
+    build:"数据清洗流水线脚本：对一份脏数据完成读取→清洗→标准化→输出。",
+    buildNote:"pandas 核心能力的集中练习",
+    review:["能创建并操作 DataFrame","能完成缺失值/重复值清洗","能使用筛选、排序、分组聚合"
+  ]},
+  {
+    n:7, t:"数据可视化：matplotlib 与 seaborn", tag:"VISUAL · 可视化",
+    goal:"把数据变成清晰的图表，学会用可视化讲述数据故事。",
+    course:["matplotlib 基础：画布、坐标轴、图例","折线图、柱状图、散点图、直方图","seaborn 高级图表与样式","中文显示配置与子图布局"],
+    practice:["用样例数据分别画出 4 种基础图表","配置中文字体正常显示","用子图一次展示多张图"],
+    build:"数据图表集：围绕某组数据绘制“区域趋势 + 分布 + 关系”三张图。",
+    buildNote:"为最终项目储备可视化能力",
+    review:["能独立绘制并保存 4 种基础图表","能解决中文乱码问题","能用图表表达一个数据结论"
+  ]},
+  {
+    n:8, t:"项目实战 · 获取与清洗二手房数据", tag:"PROJECT · W8",
+    goal:"接触真实上海二手房数据，完成从获取到清洗的全流程，得到一份高质量的干净数据。",
+    course:["认识真实二手房数据字段（区域/单价/面积/户型/楼层等）","获取数据：公开数据集 / 课程 CSV / 简单爬虫概述","字段理解与单位统一（万/元、㎡）","清洗：去重、缺失值、异常值、户型文本解析"],
+    practice:["审查原始数据并列出问题清单","清洗单字段：统一价格与面积单位","解析“3室2厅”等户型文本为结构化字段"],
+    build:"二手房数据清洗脚本：把原始 CSV 清洗为标准表格，输出 quality.csv。",
+    buildNote:"Analyst 工作的核心环节",
+    review:["能识别并处理常见脏数据","能统一单位与文本格式","清洗后数据可被直接用于分析"
+  ]},
+  {
+    n:9, t:"项目实战 · 数据分析与洞察", tag:"PROJECT · W9",
+    goal:"对清洗后的数据提问并回答，用分析+图表得出有价值结论。",
+    course:["区域均价对比分析","价格分布与集中趋势（均值/中位数/分位）","面积-价格关系与相关性分析","户型、朝向、楼层对价格的影响"],
+    practice:["分组聚合计算各区域均价并排序","绘制价格分布直方图与箱线图","计算面积与价格的相关性"],
+    build:"分析图表集：区域 TOP 榜、价格直方图、面积-价格散点图，并配 3 条结论。",
+    buildNote:"从数据到洞见的关键一步",
+    review:["能得出至少 3 条有数据支撑的结论","图表能清楚表达观点","能解释自己做的每一步分析"
+  ]},
+  {
+    n:10, t:"项目整合 · 成果交付与复盘", tag:"PROJECT · W10",
+    goal:"把全部代码整合成完整项目，产出可交付的分析报告，并回顾十周所学。",
+    course:["项目结构与代码组织规范","为代码写清晰注释与函数说明","用 Jupyter 或脚本组织：获取→清洗→分析→图表→结论","学习复盘：回顾薄弱点与下一步方向"],
+    practice:["整理项目目录与代码规范","撰写项目说明 README","合并所有图表为一份演示报告"],
+    build:"完整交付：可运行的整套代码 + 数据报告 + 演示图表 + 结论总结。",
+    buildNote:"一份可写进简历的完整作品",
+    review:["能在他人机器上复现整个项目","能清晰讲解项目结构与分析结论","能总结 10 周最大收获与下一步计划"
+  ]}
+];
+
+/* ===== 渲染进度条 ===== */
+const track = document.getElementById('track');
+const doneCount = document.getElementById('doneCount');
+let done = JSON.parse(localStorage.getItem('sh_py_done') || '[]');
+
+function renderTrack(){
+  track.innerHTML = '';
+  weeks.forEach((w,i)=>{
+    const seg = document.createElement('div');
+    seg.className = 'seg' + (done.includes(i) ? ' done' : '');
+    seg.title = 'W' + w.n + ' ' + w.t;
+    seg.innerHTML = '<span class="seg-label">W'+w.n+'</span>';
+    seg.addEventListener('click',()=>{
+      const idx = done.indexOf(i);
+      idx>=0 ? done.splice(idx,1) : done.push(i);
+      localStorage.setItem('sh_py_done', JSON.stringify(done));
+      renderTrack(); renderWeeks();
+    });
+    track.appendChild(seg);
+  });
+  doneCount.textContent = done.length;
+}
+
+/* ===== 渲染周卡片 ===== */
+const weeksEl = document.getElementById('weeks');
+function renderWeeks(){
+  weeksEl.innerHTML = '';
+  weeks.forEach((w,i)=>{
+    const open = done.includes(i) || i===0;
+    const art = document.createElement('article');
+    art.className = 'week' + (open?' open':'');
+    art.innerHTML = `
+      <div class="week-top">
+        <span class="week-num">W${w.n}<small>WEEK</small></span>
+        <div class="week-titles">
+          <h3>${w.t}</h3>
+          <span class="tag">${w.tag}</span>
+          <div class="week-goal">🎯 ${w.goal}</div>
+        </div>
+        <span class="week-toggle">›</span>
+      </div>
+      <div class="week-body">
+        <div class="pillars">
+          <div class="pillar course"><div class="pillar-head"><span class="dot"></span>课程学习 · Course</div>
+            <ul>${w.course.map(c=>`<li>${c}</li>`).join('')}</ul>
+          </div>
+          <div class="pillar practice"><div class="pillar-head"><span class="dot"></span>动手练习 · Practice</div>
+            <ul>${w.practice.map(c=>`<li>${c}</li>`).join('')}</ul>
+          </div>
+          <div class="pillar build"><div class="pillar-head"><span class="dot"></span>代码作品 · Build</div>
+            <p style="font-size:.92rem"><b style="color:var(--teal)">${w.build}</b></p>
+            <div class="note">↳ ${w.buildNote}</div>
+          </div>
+          <div class="pillar review"><div class="pillar-head"><span class="dot"></span>复盘检查点 · Review</div>
+            <ul>${w.review.map(c=>`<li>${c}</li>`).join('')}</ul>
+          </div>
+        </div>
+      </div>`;
+    art.querySelector('.week-top').addEventListener('click',()=>{
+      art.classList.toggle('open');
+    });
+    weeksEl.appendChild(art);
+  });
+}
+
+/* ===== 重置 ===== */
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(confirm('确定要清空所有进度标记吗？')){
+    done=[]; localStorage.setItem('sh_py_done','[]'); renderTrack(); renderWeeks();
+  }
+});
+
+renderTrack(); renderWeeks();
+</script>
+</body>
+</html>

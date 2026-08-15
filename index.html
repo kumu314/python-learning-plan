@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 十周学习工作台 · 上海二手房数据分析</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe4; --paper-2:#ece5d6; --ink:#212a33; --ink-soft:#5a646e;
+    --line:#d8cfb9; --accent:#d6452f; --accent-2:#2f5d8a; --teal:#2c7a6b;
+    --gold:#b98a2e; --white:#fffdf8;
+    --shadow:0 1px 0 rgba(33,42,51,.06),0 12px 30px -18px rgba(33,42,51,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+    line-height:1.65;
+    background-image:
+      radial-gradient(circle at 15% 12%, rgba(214,69,47,.06), transparent 38%),
+      radial-gradient(circle at 85% 30%, rgba(47,93,138,.07), transparent 42%),
+      repeating-linear-gradient(0deg, transparent 0 31px, rgba(33,42,51,.025) 31px 32px);
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .serif{font-family:"Fraunces",serif}
+
+  /* ===== Top bar ===== */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(244,239,228,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1120px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .brand{font-family:"Fraunces",serif;font-weight:700;font-size:1.05rem;letter-spacing:-.01em;white-space:nowrap}
+  .brand .dot{color:var(--accent)}
+  nav{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+  nav button{
+    font-family:"IBM Plex Mono",monospace;font-size:.78rem;border:1px solid transparent;background:none;
+    padding:7px 14px;border-radius:9px;cursor:pointer;color:var(--ink-soft);transition:.2s;
+  }
+  nav button:hover{color:var(--ink);background:var(--paper-2)}
+  nav button.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .py-status{display:flex;align-items:center;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:.72rem;white-space:nowrap}
+  .pydot{width:9px;height:9px;border-radius:50%;background:#c9bfa8}
+  .pydot.ok{background:#3fae8a;box-shadow:0 0 0 3px rgba(63,174,138,.18)}
+  .pydot.loading{background:var(--gold);animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  /* ===== Hero ===== */
+  header{padding:44px 0 30px;border-bottom:2px solid var(--ink)}
+  .kicker{display:flex;align-items:center;gap:12px;font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+  .kicker::before{content:"";width:34px;height:2px;background:var(--accent)}
+  h1{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(2.2rem,5.5vw,3.8rem);line-height:1.04;letter-spacing:-.02em;max-width:900px}
+  h1 .accent{color:var(--accent);font-style:italic;font-weight:600}
+  .hero-sub{margin-top:18px;max-width:660px;color:var(--ink-soft);font-size:1.02rem}
+  .hero-meta{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px;font-family:"IBM Plex Mono",monospace;font-size:.78rem}
+  .chip{border:1px solid var(--line);background:var(--white);padding:6px 14px;border-radius:999px;box-shadow:var(--shadow)}
+  .chip b{color:var(--accent);font-weight:600}
+
+  /* ===== Overview cards ===== */
+  .overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:26px 0}
+  .ov{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+  .ov .n{font-family:"Fraunces",serif;font-weight:700;font-size:2rem;line-height:1;color:var(--accent)}
+  .ov .t{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.08em;color:var(--ink-soft);margin:6px 0 4px;text-transform:uppercase}
+  .ov p{font-size:.84rem;color:var(--ink-soft)}
+  .ov .bar{height:6px;background:var(--paper-2);border-radius:4px;margin-top:10px;overflow:hidden}
+  .ov .bar i{display:block;height:100%;background:var(--teal);border-radius:4px;transition:width .4s}
+
+  /* ===== View containers ===== */
+  .view{display:none;animation:fade .3s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .section-head{display:flex;align-items:center;gap:16px;margin:40px 0 22px}
+  .section-head .no{font-family:"Fraunces",serif;font-weight:700;font-size:1.5rem;color:var(--accent);line-height:1}
+  .section-head h2{font-family:"Fraunces",serif;font-weight:700;font-size:1.6rem;letter-spacing:-.01em}
+  .section-head::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* ===== Week cards (Plan view) ===== */
+  .weeks{display:flex;flex-direction:column;gap:18px}
+  .week{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .week-top{display:flex;align-items:center;gap:16px;padding:18px 22px;border-bottom:1px solid var(--line);cursor:pointer}
+  .week-num{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.78rem;color:var(--paper);background:var(--ink);border-radius:9px;padding:8px 10px;min-width:52px;text-align:center;line-height:1}
+  .week-num small{display:block;font-size:.56rem;color:#c9bfa8;margin-top:4px}
+  .week-titles{flex:1}
+  .week-titles h3{font-family:"Fraunces",serif;font-weight:700;font-size:1.25rem;letter-spacing:-.01em}
+  .week-titles .tag{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--accent-2);letter-spacing:.05em}
+  .week-goal{font-size:.86rem;color:var(--ink-soft);margin-top:3px}
+  .week-pro{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--teal);white-space:nowrap}
+  .week-toggle{font-family:"IBM Plex Mono",monospace;font-size:1.2rem;color:var(--ink-soft);transition:transform .3s;line-height:1}
+  .week.open .week-toggle{transform:rotate(90deg)}
+  .week-body{display:none;padding:6px 22px 22px}
+  .week.open .week-body{display:block}
+
+  /* ===== Atomic steps ===== */
+  .steps{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+  .step{display:flex;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--white);transition:.2s}
+  .step.complete{opacity:.6;background:var(--paper)}
+  .step-check{flex:0 0 auto;margin-top:2px}
+  .step-check input{width:20px;height:20px;cursor:pointer;accent-color:var(--teal)}
+  .step-body{flex:1;min-width:0}
+  .step-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .step-idx{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--accent);font-weight:600}
+  .step-title{font-family:"Fraunces",serif;font-weight:700;font-size:1.02rem}
+  .step .what{font-size:.9rem;color:var(--ink);margin-top:6px}
+  .step .what b{color:var(--accent-2)}
+  .step .ok{font-size:.85rem;color:var(--teal);margin-top:6px;background:rgba(44,122,107,.07);border-left:3px solid var(--teal);padding:6px 10px;border-radius:0 6px 6px 0}
+  .step .how{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink-soft);margin-top:8px;white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .step .try{margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--accent-2);background:none;border:1px solid var(--accent-2);border-radius:8px;padding:5px 12px;cursor:pointer;transition:.2s}
+  .step .try:hover{background:var(--accent-2);color:#fff}
+
+  /* ===== Today view ===== */
+  .today-grid{display:grid;grid-template-columns:1fr 320px;gap:20px}
+  .today-list{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+  .today-list h3{font-family:"Fraunces",serif;font-weight:700;font-size:1.2rem;margin-bottom:4px}
+  .today-list .sub{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--ink-soft);margin-bottom:16px}
+  .today-item{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px dashed var(--line)}
+  .today-item:last-child{border-bottom:none}
+  .today-item input{width:18px;height:18px;margin-top:3px;accent-color:var(--teal);cursor:pointer}
+  .today-item .t{font-size:.92rem}
+  .today-item .wk{font-family:"IBM Plex Mono",monospace;font-size:.66rem;color:var(--accent-2);display:block}
+  .today-item input:checked + div .t{text-decoration:line-through;color:var(--ink-soft)}
+  .empty{color:var(--ink-soft);font-size:.9rem;padding:20px 0;text-align:center}
+  .side-stack{display:flex;flex-direction:column;gap:16px}
+  .stat-card{background:var(--ink);color:var(--paper);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+  .stat-card .k{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.08em;color:#c9bfa8;text-transform:uppercase}
+  .stat-card .v{font-family:"Fraunces",serif;font-weight:700;font-size:2.2rem;line-height:1;margin-top:6px}
+  .stat-card .v small{font-size:.9rem;color:#ffb4a6}
+  .stat-card p{font-size:.8rem;color:#e8ddc6;margin-top:6px}
+  .streak-grid{display:flex;gap:6px;margin-top:12px}
+  .streak-grid span{flex:1;height:28px;border-radius:5px;background:#3a4754;position:relative}
+  .streak-grid span.on{background:var(--accent)}
+  .streak-grid span .d{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:.56rem;color:#c9bfa8}
+
+  /* ===== Board view ===== */
+  .board{display:flex;flex-direction:column;gap:20px}
+  .col{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .col-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--paper)}
+  .col-head h3{font-family:"Fraunces",serif;font-weight:700;font-size:1.1rem}
+  .col-head .pct{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--teal);font-weight:600}
+  .col-body{padding:14px 20px 20px}
+  .b-task{display:flex;gap:12px;align-items:flex-start;padding:10px 2px}
+  .b-task + .b-task{border-top:1px dashed var(--line)}
+  .b-task input{width:18px;height:18px;margin-top:3px;accent-color:var(--teal);cursor:pointer}
+  .b-task .t{font-size:.92rem}
+  .b-task .d{font-size:.8rem;color:var(--ink-soft);margin-top:2px}
+  .b-task input:checked + div .t{text-decoration:line-through;color:var(--ink-soft)}
+  .col.inline-bar{height:6px;background:var(--paper-2);border-radius:4px;margin-top:10px;overflow:hidden}
+  .col.inline-bar i{display:block;height:100%;background:var(--teal)}
+
+  /* ===== Lab view ===== */
+  .lab{display:grid;grid-template-columns:1fr 380px;gap:20px}
+  .editor-panel{background:var(--ink);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .editor-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #33404d}
+  .editor-head .t{font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:#e8ddc6}
+  .run-btn{font-family:"IBM Plex Mono",monospace;font-size:.76rem;background:var(--accent);color:#fff;border:none;padding:7px 16px;border-radius:8px;cursor:pointer;transition:.2s}
+  .run-btn:hover{background:#b83a26}
+  .run-btn:disabled{opacity:.5;cursor:not-allowed}
+  textarea#codeInput{flex:1;min-height:360px;background:transparent;color:#e8f0e8;border:none;outline:none;resize:vertical;padding:16px;font-family:"IBM Plex Mono",monospace;font-size:.84rem;line-height:1.6;tab-size:2}
+  .output-panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .output-panel h3{font-family:"Fraunces",serif;font-weight:700;font-size:1.1rem;margin-bottom:4px}
+  .output-panel .sub{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--ink-soft);margin-bottom:12px}
+  #output{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;font-family:"IBM Plex Mono",monospace;font-size:.82rem;min-height:200px;white-space:pre-wrap;overflow:auto}
+  #output.ok{color:var(--teal)}
+  #output.err{color:var(--accent)}
+  .lab-presets{margin-top:16px}
+  .lab-presets .lbl{font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--ink-soft);margin-bottom:8px;letter-spacing:.06em}
+  .preset-row{display:flex;gap:8px;flex-wrap:wrap}
+  .preset-btn{font-family:"IBM Plex Mono",monospace;font-size:.72rem;border:1px solid var(--line);background:var(--white);padding:5px 11px;border-radius:8px;cursor:pointer;color:var(--ink);transition:.2s}
+  .preset-btn:hover{border-color:var(--accent-2);color:var(--accent-2)}
+
+  /* ===== Footer ===== */
+  footer{border-top:2px solid var(--ink);margin-top:56px;padding:28px 0 56px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--ink-soft)}
+  footer b{color:var(--ink)}
+
+  /* ===== Toast ===== */
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:10px;font-size:.85rem;opacity:0;transition:.3s;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90%}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:860px){
+    .lab,.today-grid{grid-template-columns:1fr}
+    .week-pro{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部栏 -->
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">Python<span class="dot">·</span>十周工作台</div>
+    <nav id="nav">
+      <button data-view="plan" class="active">周计划</button>
+      <button data-view="today">今日打卡</button>
+      <button data-view="board">项目看板</button>
+      <button data-view="lab">代码实验室</button>
+    </nav>
+    <div class="py-status"><span class="pydot" id="pydot"></span><span id="pystatus">Python 引擎加载中…</span></div>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Zero → Project · 原子步骤工作台</div>
+    <h1>Python 十周学习计划<br><span class="accent">上海二手房数据分析</span></h1>
+    <p class="hero-sub">
+      每一步都拆成<strong>原子步骤</strong>：告诉你<strong>做什么、怎么做、怎么验证成功</strong>。
+      配合每日打卡、在线代码练习与项目看板，从零基础到完成完整数据分析项目。
+    </p>
+    <div class="hero-meta">
+      <span class="chip">⏱ 约 <b>70 小时</b></span>
+      <span class="chip">📦 工具 <b>Python 3 · Anaconda</b></span>
+      <span class="chip">🧪 在线 <b>Python 可运行</b></span>
+      <span class="chip">🎯 产出 <b>1 个完整项目</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 总览 -->
+  <section class="overview">
+    <div class="ov"><div class="n" id="ovTodo">0</div><div class="t">今日完成</div><p>今天已勾选的任务数</p></div>
+    <div class="ov"><div class="n" id="ovStreak">0</div><div class="t">连续天数</div><p>连续坚持学习的天数</p></div>
+    <div class="ov"><div class="n" id="ovSteps">0/0</div><div class="t">总步骤</div><p>已完成 / 全部原子步骤</p><div class="bar"><i id="ovStepsBar" style="width:0%"></i></div></div>
+    <div class="ov"><div class="n" id="ovProject">0%</div><div class="t">项目进度</div><p>最终项目任务完成度</p><div class="bar"><i id="ovProjectBar" style="width:0%"></i></div></div>
+  </section>
+
+  <!-- 视图：周计划 -->
+  <section id="view-plan" class="view active">
+    <div class="section-head"><span class="no">①</span><h2>十周原子步骤计划</h2></div>
+    <div class="weeks" id="weeks"></div>
+  </section>
+
+  <!-- 视图：今日打卡 -->
+  <section id="view-today" class="view">
+    <div class="section-head"><span class="no">②</span><h2>今日任务打卡</h2></div>
+    <div class="today-grid">
+      <div class="today-list">
+        <h3>今日建议任务</h3>
+        <div class="sub">按计划顺序自动推荐前 5 个未完成步骤 · 勾选即完成</div>
+        <div id="todayItems"></div>
+      </div>
+      <div class="side-stack">
+        <div class="stat-card">
+          <div class="k">连续学习天数</div>
+          <div class="v" id="streakBig">0<small> 天</small></div>
+          <p>坚持每天完成至少 1 个步骤即可保持。</p>
+          <div class="streak-grid" id="streakGrid"></div>
+        </div>
+        <div class="stat-card" style="background:var(--accent-2)">
+          <div class="k">本周进度</div>
+          <div class="v" id="weekBig">0%</div>
+          <p id="weekBigSub">本周 = 第 1 周</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视图：项目看板 -->
+  <section id="view-board" class="view">
+    <div class="section-head"><span class="no">③</span><h2>上海二手房项目 · 进度看板</h2></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- 视图：代码实验室 -->
+  <section id="view-lab" class="view">
+    <div class="section-head"><span class="no">④</span><h2>在线 Python 代码实验室</h2></div>
+    <div class="lab">
+      <div class="editor-panel">
+        <div class="editor-head">
+          <span class="t" id="edTitle">main.py</span>
+          <button class="run-btn" id="runBtn" disabled>▶ 运行</button>
+        </div>
+        <textarea id="codeInput" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <div class="output-panel">
+          <h3>运行输出</h3>
+          <div class="sub">打印 / 表达式结果 / 错误信息</div>
+          <div id="output">等你运行第一段代码。</div>
+        </div>
+        <div class="lab-presets">
+          <div class="lbl">快速示例（点击载入）</div>
+          <div class="preset-row" id="presetRow"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <b>使用方法</b>：① 周计划里点开每周，按原子步骤逐步执行；② 每完成一步勾选它；③ 去代码实验室把步骤里的代码粘贴运行验证；④ 今日打卡会自动汇总你的进度。
+    </div>
+    <div>Python 10-Week Workbench · 上海二手房数据分析</div>
+  </footer>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+/* ============================================================
+   数据层：10 周原子步骤
+   每个原子步骤：{ title, what, how, ok, code }
+   - title: 一句话标题
+   - what : 做什么（目标，含<b>重点</b>）
+   - how  : 怎么做（可执行的操作说明）
+   - ok   : 怎么验证成功
+   - code : 可粘贴到代码实验室运行的代码
+   ============================================================ */
+const WEEKS = [
+{
+  n:1, t:"Python 环境与基础语法", tag:"基础 · BASICS", goal:"跑通环境，写出第一个程序，掌握变量与数据类型。",
+  steps:[
+    {title:"安装 Python 并验证",
+     what:"安装 Python 3 到你的电脑，并确认能打开交互式命令行。",
+     how:"① 打开官网 python.org 下载 Python 3.12+；② 安装时务必勾选 “Add python to PATH”；③ 打开终端（Win 按 Win+R 输入 cmd）。",
+     ok:"在命令行输入 python 能进入 Python 交互界面（显示 >>> 提示符）。",
+     code:"print('我的第一个 Python 程序')"},
+    {title:"认识编辑器与 Jupyter",
+     what:"安装并熟悉你写代码的'笔记本'：VS Code 或 Anaconda Jupyter。",
+     how:"① 安装 Anaconda（自带 Jupyter 与 pandas）；② 打开 Jupyter Notebook 新建一个 .ipynb 文件；③ 在一个单元格里输入 print('hello') 并按 Shift+Enter。",
+     ok:"能新建文件、写入代码、运行并看到输出结果。"},
+    {title:"变量与赋值",
+     what:"学会用变量保存数据，理解 = 是'赋值'而不是'等于'。",
+     how:"Python 中用 变量名 = 值 存数据。例如 name = '张三'。名字可以任意但要有意义。",
+     ok:"能写下 变量 = 值 并把变量打印出来。",
+     code:"name = '张三'\nage = 25\nprint(name, age)"},
+    {title:"四种基础数据类型",
+     what:"区分整数 int、小数 float、字符串 str、布尔 bool。",
+     how:"int 是整数如 100；float 是小数如 3.14；str 是文字要用引号；bool 只有 True/False。用 type() 可以查看类型。",
+     ok:"能用 type() 说出某个值的类型。",
+     code:"print(type(100), type(3.14), type('上海'), type(True))"},
+    {title:"输入、输出与类型转换",
+     what:"用 input() 接收用户输入，用 int()/float() 转换类型。",
+     how:"input() 返回的一律是字符串，做数学运算前要转成数字。例如 n = int(input('数字：'))。",
+     ok:"写一个程序：输入两个数字，输出它们的和。",
+     code:"a = input('请输入第一个数字：')\nb = input('请输入第二个数字：')\nprint('两数之和 =', int(a) + int(b))"},
+    {title:"代码作品 · 个人名片生成器",
+     what:"综合运用变量、类型与格式化，做一个小作品。",
+     how:"用 input 收集姓名/年龄/城市/职业，用 f-string（f'字符串{变量}'）拼成一张名片打印出来。",
+     ok:"运行后能根据输入生成一张格式整齐的名片，并输出。",
+     code:"name = input('姓名：')\ncity = input('城市：')\njob  = input('职业：')\nprint(f'==========\\n姓名：{name}\\n城市：{city}，职业：{job}\\n==========')"}
+  ]
+},
+{
+  n:2, t:"流程控制：条件与循环", tag:"逻辑 · LOGIC", goal:"用判断和循环控制程序走向。",
+  steps:[
+    {title:"if / elif / else 条件判断",
+     what:"让程序根据条件走不同分支。",
+     how:"if 条件: 后面缩进写要执行的代码；elif 继续判断；else 兜底。注意冒号和缩进。",
+     ok:"写一个程序，根据分数输出'优/良/及格/不及格'。",
+     code:"score = int(input('输入分数：'))\nif score >= 90:\n    print('优秀')\nelif score >= 60:\n    print('及格')\nelse:\n    print('不及格')"},
+    {title:"for 循环与 range",
+     what:"用 for 重复执行固定次数。",
+     how:"for i in range(5): 会执行 5 次，i 依次取 0,1,2,3,4。range(1,6) 取 1 到 5。",
+     ok:"用 for 打印出 1 到 10。",
+     code:"for i in range(1, 11):\n    print(i)"},
+    {title:"while 循环与 break/continue",
+     what:"用 while 在条件仍成立时反复执行，用 break 提前结束。",
+     how:"while 条件: 反复执行；break 跳出循环；continue 跳过本次。注意别让条件永远为真（死循环）。",
+     ok:"写一个程序从 1 加到 100，输出总和。",
+     code:"total = 0\nn = 1\nwhile n <= 100:\n    total += n\n    n += 1\nprint('1+2+...+100 =', total)"},
+    {title:"动手练习 · 九九乘法表",
+     what:"用嵌套循环打印 9×9 乘法表。",
+     how:"外层循环控制行（1-9），内层循环控制列（1 到当前行数），用 print(..., end='\\t') 不换行。",
+     ok:"输出一张 9×9 乘法表，且排列整齐。",
+     code:"for i in range(1, 10):\n    line = ''\n    for j in range(1, i+1):\n        line += f'{j}×{i}={i*j}\\t'\n    print(line)"},
+    {title:"代码作品 · 猜数字游戏",
+     what:"综合运用判断、循环、随机数做一个小游戏。",
+     how:"用 random.randint(1,100) 生成答案；用 while 让用户反复猜；用 if 提示偏大/偏小；记录次数，7 次内猜中算赢。",
+     ok:"能玩完整局：猜对或 7 次结束后给出结果。",
+     code:"import random\nans = random.randint(1, 100)\nfor t in range(1, 8):\n    g = int(input(f'第{t}次猜(1-100)：'))\n    if g == ans:\n        print('猜对了！')\n        break\n    print('大了' if g > ans else '小了')\nelse:\n    print('没猜中，答案是', ans)"}
+  ]
+},
+{
+  n:3, t:"数据结构：列表与字典", tag:"容器 · CONTAINERS", goal:"学会用容器组织批量数据。",
+  steps:[
+    {title:"列表 list：增删改查与切片",
+     what:"用列表存一组有序数据，学会索引与切片。",
+     how:"列表用方括号 []，如 nums=[1,2,3]。索引从 0 开始，nums[0] 取第一个；切片 nums[1:3] 取第2到第3个。",
+     ok:"创建一个牌子列表，能取出第 2 个，也能取后 2 个。",
+     code:"brands = ['绿城', '万科', '保利', '中海']\nprint(brands[1])        # 第2个\nprint(brands[-2:])      # 后2个\nbrands.append('华润')   # 末尾追加\nprint(brands)"},
+    {title:"字典 dict：键值对",
+     what:"用字典给数据起名字，用键查值。",
+     how:"字典用花括号 {}，形式 {键:值}。用 d[键] 取值，d[键]=值 赋值。适合描述'一条记录'。",
+     ok:"建一个字典描述一套房子（区域、单价、面积），并取出单价。",
+     code:"house = {'区域': '浦东', '单价': 68000, '面积': 88}\nprint(house['区域'])\nhouse['楼层'] = '中楼层'\nprint(house)"},
+    {title:"列表推导式与常用方法",
+     what:"用一行代码快速生成和处理列表。",
+     how:"[表达式 for 变量 in 列表] 可快速生成新列表，可加 if 过滤。",
+     ok:"用推导式生成 1-10 的平方，再筛出大于 50 的。",
+     code:"squares = [x*x for x in range(1, 11)]\nprint(squares)\nbig = [x for x in squares if x > 50]\nprint(big)"},
+    {title:"代码作品 · 简易待办清单",
+     what:"用 list + dict 实现一个能增、删、展示的待办清单。",
+     how:"用一个列表存任务字典（含内容、完成状态）；提供添加、查看、完成功能。",
+     ok:"程序能添加任务、标记完成、查看剩余未完成任务。",
+     code:"todos = []\nwhile True:\n    act = input('操作(+加/-删/q退出)：')\n    if act == 'q': break\n    if act == '+':\n        todos.append({'内容': input('事项：'), 'done': False})\n    elif act == '-':\n        todos.pop()\n    print('未完成：', [t['内容'] for t in todos if not t['done']])"}
+  ]
+},
+{
+  n:4, t:"函数与模块复用", tag:"结构化 · STRUCTURE", goal:"封装重复代码，学会用标准库。",
+  steps:[
+    {title:"定义函数与返回值",
+     what:"用 def 把一段逻辑封装成可复用的函数。",
+     how:"def 函数名(参数): 缩进写函数体，用 return 返回结果。调用时 函数名(实参)。",
+     ok:"写一个函数计算长方形面积，并调用它。",
+     code:"def area(w, h):\n    return w * h\nprint(area(4, 5))      # 20\nprint(area(3, 6))      # 18"},
+    {title:"默认参数与关键字参数",
+     what:"让函数参数有默认值，调用时更灵活。",
+     how:"参数写成 参数=默认值；调用时可用 关键字=值 指定。",
+     ok:"写一个函数，默认打 3 遍问候语，也能指定打 5 遍。",
+     code:"def greet(name, times=3):\n    for _ in range(times):\n        print(f'你好，{name}')\ngreet('小明')\ngreet('小红', times=2)"},
+    {title:"使用标准库模块",
+     what:"import 引入现成的功能（随机、时间、数学）。",
+     how:"用 import random 等，然后 random.randint() 调用其中函数。",
+     ok:"用 random 生成 5 个 1-100 的随机数。",
+     code:"import random\nfor _ in range(5):\n    print(random.randint(1, 100))"},
+    {title:"代码作品 · 复利计算器",
+     what:"用函数封装计算逻辑，做一个金融小工具。",
+     how:"定义函数计算复利终值 本金*(1+年利率)^年数，用 ** 表示乘方。",
+     ok:"给定本金 10000、年利率 5%、20 年，输出最终金额。",
+     code:"def compound(principal, rate, years):\n    return principal * (1 + rate) ** years\np = 10000\nr = 0.05\ny = 20\nprint(f'{p} 元按 {r:.0%} 复利 {y} 年后：{compound(p, r, y):.2f} 元')"}
+  ]
+},
+{
+  n:5, t:"文件读写与异常处理", tag:"持久化 · I/O", goal:"让程序能保存数据，并优雅处理错误。",
+  steps:[
+    {title:"读写文本文件",
+     what:"用 open 和 with 把内容写入文件、再读出来。",
+     how:"with open('文件名','w') as f: 写；'r' 读。with 会自动关闭文件。",
+     ok:"把一句话写入 note.txt，再读出来打印。",
+     code:"with open('note.txt', 'w', encoding='utf-8') as f:\n    f.write('你好，Python！')\nwith open('note.txt', 'r', encoding='utf-8') as f:\n    print(f.read())"},
+    {title:"读写 CSV 文件",
+     what:"CSV 是表格数据常用的格式，学会读写它。",
+     how:"用 import csv；csv.writer 写入、csv.reader 读取。每行是一个列表。",
+     ok:"创建一个含表头的 CSV（区域,单价），再读出来。",
+     code:"import csv\nwith open('data.csv', 'w', newline='', encoding='utf-8') as f:\n    w = csv.writer(f)\n    w.writerow(['区域', '单价'])\n    w.writerow(['浦东', 68000])\nwith open('data.csv', encoding='utf-8') as f:\n    for row in csv.reader(f):\n        print(row)"},
+    {title:"异常处理 try / except",
+     what:"捕获错误，让程序出错时不直接崩溃。",
+     how:"把可能出错的代码放 try: 里，except Exception as e: 里处理错误并打印提示。",
+     ok:"输入一个非数字时，程序不崩溃而是给出友好提示。",
+     code:"try:\n    n = int(input('输入一个数字：'))\n    print('你输入了', n)\nexcept ValueError:\n    print('输入有误，请输入数字！')"},
+    {title:"代码作品 · CSV 记账本",
+     what:"综合文件读写制作一个能保存数据的记账本。",
+     how:"用 CSV 存账目（日期,项目,金额），支持记账、查看、统计总支出。",
+     ok:"能记几笔账、查看全部、算出总支出，且数据保存在 CSV 里。",
+     code:"import csv\n\ndef add(day, item, amount):\n    with open('books.csv', 'a', newline='', encoding='utf-8') as f:\n        csv.writer(f).writerow([day, item, amount])\n\ndef total():\n    s = 0\n    try:\n        with open('books.csv', encoding='utf-8') as f:\n            for r in csv.reader(f):\n                if r: s += float(r[2])\n    except FileNotFoundError:\n        pass\n    return s\n\nadd('08-15', '买菜', 45)\nadd('08-15', '地铁', 8)\nprint('总支出：', total())"}
+  ]
+},
+{
+  n:6, t:"数据分析入门：NumPy 与 pandas", tag:"ANALYSIS · 分析", goal:"掌握 pandas，能读取并清洗表格数据。",
+  steps:[
+    {title:"认识 DataFrame 表格",
+     what:"DataFrame 是 pandas 的表格对象，像 Excel。",
+     how:"import pandas as pd；用 pd.DataFrame({列名:[值]}) 创建；df.head() 看前几行；df.info() 看结构。",
+     ok:"创建一张含区域和单价的表格，并查看前 2 行和结构信息。",
+     code:"import pandas as pd\ndf = pd.DataFrame({'区域': ['浦东','静安','徐汇'], '单价': [68000, 105000, 92000], '面积': [88, 65, 90]})\nprint(df)\nprint(df.shape)"},
+    {title:"读取 CSV 到 DataFrame",
+     what:"用 pandas 直接读取 CSV 文件为表格。",
+     how:"df = pd.read_csv('文件名.csv')；df.head() 预览；df.columns 看列名；df.dtypes 看数据类型。",
+     ok:"（本地环境）读取一个 CSV 文件并预览；在线环境先用代码创建表格感受 API。",
+     code:"import pandas as pd\ndf = pd.DataFrame({'城市':['上海','北京'], '均价':[5.8,6.2]})\nprint(df.head())\nprint(df.dtypes)"},
+    {title:"数据清洗：缺失值与重复值",
+     what:"处理表格里的空值和重复行，让数据干净。",
+     how:"df.isna().sum() 看缺失；df.dropna() 删缺失行；df.duplicated() 找重复；df.drop_duplicates() 去重。",
+     ok:"创建含缺失和重复的表，处理后没有空值和重复行。",
+     code:"import pandas as pd\nimport numpy as np\ndf = pd.DataFrame({'区域':['浦东','浦东','静安',None], '单价':[68000,68000,105000,92000]})\nprint('原始行数', len(df))\ndf = df.dropna().drop_duplicates()\nprint('清洗后行数', len(df))\nprint(df)"},
+    {title:"筛选、排序与分组统计",
+     what:"按条件筛选行、按列排序、按组分组的核心操作。",
+     how:"df[df.单价>90000] 筛选；df.sort_values('单价') 排序；df.groupby('区域')['单价'].mean() 分组求均值。",
+     ok:"把表格按单价排序，并求各区域平均单价。",
+     code:"import pandas as pd\ndf = pd.DataFrame({'区域':['浦东','静安','徐汇','静安'], '单价':[68000,105000,92000,112000], '面积':[88,65,90,70]})\nprint('单价>90000：', len(df[df['单价']>90000]), '条')\nprint('按单价排序：')\nprint(df.sort_values('单价'))\nprint('各区域均价：')\nprint(df.groupby('区域')['单价'].mean())"}
+  ]
+},
+{
+  n:7, t:"数据可视化：matplotlib", tag:"VISUAL · 可视化", goal:"把数据画成图表，用图形讲清结论。",
+  steps:[
+    {title:"绘制柱状图与折线图",
+     what:"用 matplotlib 画最常用的柱状图和折线图。",
+     how:"plt.bar(x, y) 画柱状；plt.plot(x, y) 画折线；plt.show() 显示。中文需要设置字体。",
+     ok:"画出各区域均价柱状图，并显示标题。",
+     code:"import matplotlib.pyplot as plt\ndist = ['浦东','静安','徐汇','杨浦']\nprice = [68000, 105000, 92000, 78000]\nplt.rcParams['font.sans-serif'] = ['SimHei']\nplt.bar(dist, price, color='#d6452f')\nplt.title('上海各区二手房均价')\nplt.ylabel('单价（元/㎡）')\nplt.show()\nprint('图表已生成')"},
+    {title:"绘制散点图与直方图",
+     what:"散点图看两变量关系，直方图看数据分布。",
+     how:"plt.scatter(x, y) 画散点；plt.hist(data) 画直方图。",
+     ok:"用面积和价格画散点图，用价格画直方图。",
+     code:"import matplotlib.pyplot as plt\narea = [  50,  70,  88, 100, 130,  60,  95, 120]\nprice= [400, 520, 680, 780, 900, 420, 720, 860]\nplt.rcParams['font.sans-serif'] = ['SimHei']\nplt.scatter(area, price, color='#2f5d8a')\nplt.xlabel('面积（㎡）')\nplt.ylabel('总价（万）')\nplt.title('面积与总价的关系')\nplt.show()\nprint('散点图已生成')"},
+    {title:"子图布局与保存图片",
+     what:"在一张画布放多张图，并把图保存成文件。",
+     how:"plt.subplot(1,2,i) 创建第 i 个子图；plt.savefig('图.png') 保存。",
+     ok:"一张画布内并排放柱状图和折线图，并保存为文件。",
+     code:"import matplotlib.pyplot as plt\nx = ['一','二','三','四']\ny = [3, 5, 4, 7]\nplt.rcParams['font.sans-serif'] = ['SimHei']\nplt.subplot(1, 2, 1); plt.bar(x, y); plt.title('柱状图')\nplt.subplot(1, 2, 2); plt.plot(x, y, marker='o'); plt.title('折线图')\nplt.tight_layout()\nplt.show()\nprint('多子图已生成')"}
+  ]
+},
+{
+  n:8, t:"项目实战 · 获取与清洗数据", tag:"PROJECT · W8", goal:"拿到真实二手房数据并清洗成干净表格。",
+  steps:[
+    {title:"理解数据集字段",
+     what:"看懂二手房数据的每一列代表什么。",
+     how:"典型的列：区域、小区、户型、面积、总价、单价、朝向、楼层、年份。先跑 df.columns 和 df.head()。",
+     ok:"能说出数据集中每一列的含义和数据类型。",
+     code:"import pandas as pd\n# 模拟一份二手房数据\ndf = pd.DataFrame({'区域':['浦东','静安','徐汇'], '户型':['3室2厅','2室1厅','3室1厅'], '面积':[88,65,90], '总价':[598,680,828], '单价':[68000,104615,92000]})\nprint(df.columns.tolist())\nprint(df.head())"},
+    {title:"统一单位与文本清洗",
+     what:"把价格、面积统一单位，把户型文本拆成结构化数字。",
+     how:"总价若为'万'保持万；面积去㎡；户型'3室2厅'用正则或 split 拆出室数。",
+     ok:"能从一个户型文本中取出'室'和'厅'的数量。",
+     code:"lx = '3室2厅'\nshi = int(lx.split('室')[0])\nting = int(lx.split('室')[1].replace('厅',''))\nprint('室数：', shi, '厅数：', ting)"},
+    {title:"缺失值与异常值处理",
+     what:"清洗空值和离谱的异常数据。",
+     how:"df.isna().sum() 看缺失；df.dropna() 删除；对单价为 0 或远超正常范围的行用条件过滤。",
+     ok:"过滤掉单价为 0 或面积为空的异常行。",
+     code:"import pandas as pd\ndf = pd.DataFrame({'区域':['浦东','静安','徐汇',None], '单价':[68000,0,92000,105000], '面积':[88,65,90,None]})\ndf = df.dropna()\ndf = df[df['单价'] > 0]\nprint('清洗后剩', len(df), '行')"},
+    {title:"输出标准清洗表",
+     what:"把清洗结果保存为标准 CSV，供后续分析使用。",
+     how:"用 df.to_csv('quality.csv', index=False) 保存，去掉索引列。",
+     ok:"生成 quality.csv 文件，再次读取能正常显示干净数据。",
+     code:"import pandas as pd\ndf = pd.DataFrame({'区域':['浦东','静安'], '单价':[68000,105000], '面积':[88,65]})\ndf.to_csv('quality.csv', index=False)\nback = pd.read_csv('quality.csv')\nprint(back)\nprint('已保存 quality.csv')"}
+  ]
+},
+{
+  n:9, t:"项目实战 · 数据分析与洞察", tag:"PROJECT · W9", goal:"对数据提问并用分析+图表得出结论。",
+  steps:[
+    {title:"区域均价排名",
+     what:"用分组聚合算出各区均价并排序，找出最贵/最便宜区域。",
+     how:"df.groupby('区域')['单价'].mean().sort_values() 得到均价排名。",
+     ok:"输出各区域均价从高到低排名，并指出最高和最低。",
+     code:"import pandas as pd\ndf = pd.DataFrame({'区域':['浦东','静安','徐汇','浦东','杨浦','静安'], '单价':[68000,105000,92000,70000,78000,112000]})\nrank = df.groupby('区域')['单价'].mean().sort_values(ascending=False)\nprint(rank)\nprint('最贵：', rank.index[0], ' 最便宜：', rank.index[-1])"},
+    {title:"价格分布分析",
+     what:"用直方图和统计量看价格分布与集中趋势。",
+     how:"df['单价'].describe() 看均值/中位数/分位；plt.hist 画分布。",
+     ok:"说出单价的中位数，并画一张单价分布直方图。",
+     code:"import pandas as pd\nimport matplotlib.pyplot as plt\nprices = pd.Series([78000, 68000, 92000, 105000, 71000, 88000, 95000, 64000])\nprint(prices.describe())\nplt.rcParams['font.sans-serif'] = ['SimHei']\nplt.hist(prices, bins=6, color='#2c7a6b')\nplt.title('单价分布')\nplt.xlabel('单价（元/㎡）')\nplt.show()\nprint('中位数：', prices.median())"},
+    {title:"面积与价格关系",
+     what:"分析面积与总价的关系，判断是否正相关。",
+     how:"用散点图 + df.corr() 计算相关系数（接近 1 表示强正相关）。",
+     ok:"输出面积与总价的相关系数，并判断关系方向。",
+     code:"import pandas as pd\nimport matplotlib.pyplot as plt\ndf = pd.DataFrame({'面积':[50,70,88,100,130,60,95,120], '总价':[400,520,680,780,900,420,720,860]})\nprint('相关系数：', df['面积'].corr(df['总价']))\nplt.rcParams['font.sans-serif'] = ['SimHei']\nplt.scatter(df['面积'], df['总价'])\nplt.xlabel('面积（㎡）'); plt.ylabel('总价（万）'); plt.title('面积-总价关系')\nplt.show()\nprint('面积越大，总价越高 → 正相关')"},
+    {title:"得出 3 条有数据支撑的结论",
+     what:"把分析结果整理成可汇报的结论。",
+     how:"从均价排名、价格分布、面积关系里各提炼一条，并用数据佐证（如'静安区均价最高，约 10.5 万/㎡'）。",
+     ok:"能写出至少 3 条既能引用数字、又能指导买房的结论。",
+     code:"conclusions = [\n  '静安区均价最高，达 10.5 万/㎡，远超总体中位数',\n  '单价分布右偏，说明高价房源拉高均值，中位数更稳健',\n  '面积与总价相关系数约 0.98，面积是总价最主要的决定因素'\n]\nfor c in conclusions:\n    print('✓', c)"}
+  ]
+},
+{
+  n:10, t:"项目整合 · 成果交付", tag:"PROJECT · W10", goal:"整合全部代码，产出可交付的分析报告并复盘。",
+  steps:[
+    {title:"组织项目结构",
+     what:"把代码按功能拆分到清晰的文件/目录里。",
+     how:"建议结构：data/（原始与清洗数据）、notebook/（Jupyter 分析）、report/（图表与报告）、scripts/（清洗与绘图脚本）。",
+     ok:"能说清项目里每个文件的作用，别人能看懂结构。",
+     code:"# 推荐的项目目录结构\nprint('''\nsh-housing/\n├─ data/       # 数据文件\n│  ├─ raw.csv      原始数据\n│  └─ quality.csv  清洗后数据\n├─ notebooks/  # Jupyter 分析\n├─ scripts/    # 清洗与绘图脚本\n│  ├─ clean.py\n│  └─ plot.py\n└─ report/     # 图表与结论\n''')"},
+    {title:"为代码写清晰注释",
+     what:"给函数和关键步骤加注释，让代码可读、可维护。",
+     how:"函数开头用三引号写功能说明；关键计算前用 # 注释说明意图。",
+     ok:"抽查自己的代码，每个函数都有说明，关键行都有注释。",
+     code:"def avg_price(df):\n    \"\"\"计算各区平均单价并排序\"\"\"\n    return df.groupby('区域')['单价'].mean().sort_values(ascending=False)\n\nimport pandas as pd\ndf = pd.DataFrame({'区域':['浦东','静安'], '单价':[68000,105000]})\nprint(avg_price(df))"},
+    {title:"撰写项目 README 与报告",
+     what:"用文字说明项目背景、数据来源、分析过程与结论。",
+     how:"写 README.md 说明项目用途与运行方式；报告里按'背景→数据→分析→结论→建议'组织。",
+     ok:"别人看 README 就能知道这项目讲什么、怎么运行。",
+     code:"# 报告结构建议\nprint('''\n1. 项目背景与目标\n2. 数据来源与清洗\n3. 分析：区域均价 / 价格分布 / 面积关系\n4. 主要结论（3 条）\n5. 购房建议与局限\n''')"},
+    {title:"成果演示与学习复盘",
+     what:"能讲解自己的项目，并总结十周收获与下一步方向。",
+     how:"用 3 分钟向别人讲清：做了什么、怎么做的、得出什么结论；再列出自己最强的点和待加强的点。",
+     ok:"能复现整个项目，并清晰讲解分析结论。",
+     code:"print('十周复盘：')\nprint('✓ 我能用 pandas 清洗和分析真实数据')\nprint('✓ 我能用 matplotlib 把结论画成图')\nprint('→ 下一步：试试爬虫抓实时房源，或学 scikit-learn 做房价预测')"}
+  ]
+}
+];
+
+/* ============================================================
+   项目看板数据：最终项目（W8-W10）拆解
+   ============================================================ */
+const BOARD = [
+  {title:"① 数据获取与清洗", tasks:[
+    {t:"准备数据源并读取为 DataFrame", d:"下载公开上海二手房数据集或用课程 CSV"},
+    {t:"统一单位与文本清洗", d:"转换万/元、㎡，解析户型为结构化字段"},
+    {t:"处理缺失值与异常值", d:"删除空值、过滤单价为 0 或离谱的数据"},
+    {t:"导出 quality.csv 标准表", d:"保存清洗后的干净数据供分析"}
+  ]},
+  {title:"② 数据分析", tasks:[
+    {t:"计算各区域均价并排名", d:"groupby 求均值，找出最贵/最便宜区域"},
+    {t:"分析价格分布", d:"describe 统计 + 直方图看集中趋势"},
+    {t:"分析面积与价格关系", d:"散点图 + 相关系数判断相关性"},
+    {t:"提炼 3 条有数据支撑的结论", d:"每条结论都引用具体数字"}
+  ]},
+  {title:"③ 可视化与交付", tasks:[
+    {t:"区域均价柱状图", d:"用 matplotlib 绘制排名图"},
+    {t:"价格分布直方图", d:"展示价格分布形态"},
+    {t:"面积-价格散点图", d:"展示两变量关系"},
+    {t:"撰写分析报告与 README", d:"整合背景、过程、结论、建议"}
+  ]}
+];
+
+/* ============================================================
+   状态持久化
+   ============================================================ */
+const KEY = 'sh_py_v2';
+let state = load();
+function load(){
+  try{ return JSON.parse(localStorage.getItem(KEY)) || defaultState(); }
+  catch(e){ return defaultState(); }
+}
+function defaultState(){
+  return {
+    stepDone: {},        // "周-步骤" -> true
+    boardDone: {},       // "列-任务" -> true
+    days: {},            // "YYYY-MM-DD" -> 完成数
+    lastDate: null
+  };
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+/* ============================================================
+   工具
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const todayStr = () => {
+  const d = new Date(); const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+};
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function weekStepCount(){ return WEEKS.length; }
+function stepTotal(){ return WEEKS.reduce((a,w)=>a+w.steps.length,0); }
+function stepDoneCount(){
+  let n=0;
+  WEEKS.forEach((w,wi)=>w.steps.forEach((_,si)=>{ if(state.stepDone[wi+'-'+si]) n++; }));
+  return n;
+}
+function boardTotal(){ return BOARD.reduce((a,c)=>a+c.tasks.length,0); }
+function boardDoneCount(){
+  let n=0;
+  BOARD.forEach((c,ci)=>c.tasks.forEach((_,ti)=>{ if(state.boardDone[ci+'-'+ti]) n++; }));
+  return n;
+}
+/* 计算连续天数 */
+function calcStreak(){
+  const days = Object.keys(state.days).sort();
+  if(days.length===0) return 0;
+  let streak = 0; let d = new Date();
+  const fmt = dt => { const p=n=>String(n).padStart(2,'0'); return `${dt.getFullYear()}-${p(dt.getMonth()+1)}-${p(dt.getDate())}`; };
+  // 从今天或昨天开始
+  if(!state.days[fmt(d)]) d.setDate(d.getDate()-1);
+  while(state.days[fmt(d)]){
+    streak++; d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+/* 登记今天完成 */
+function touchToday(){
+  state.days[todayStr()] = stepDoneCount();
+  state.lastDate = todayStr();
+  save();
+}
+
+/* ============================================================
+   渲染：周计划（原子步骤）
+   ============================================================ */
+function renderWeeks(){
+  const box = $('#weeks'); box.innerHTML='';
+  WEEKS.forEach((w,wi)=>{
+    const doneInWeek = w.steps.filter((_,si)=>state.stepDone[wi+'-'+si]).length;
+    const pct = Math.round(doneInWeek/w.steps.length*100);
+    const art = document.createElement('article');
+    art.className='week'+(wi===0?' open':'');
+    art.innerHTML = `
+      <div class="week-top">
+        <span class="week-num">W${w.n}<small>WEEK</small></span>
+        <div class="week-titles">
+          <h3>${w.t}</h3>
+          <span class="tag">${w.tag}</span>
+          <div class="week-goal">🎯 ${w.goal}</div>
+        </div>
+        <span class="week-pro">${doneInWeek}/${w.steps.length}</span>
+        <span class="week-toggle">›</span>
+      </div>
+      <div class="week-body"><div class="steps"></div></div>`;
+    const stepsBox = art.querySelector('.steps');
+    w.steps.forEach((s,si)=>{
+      const key = wi+'-'+si;
+      const st = document.createElement('div');
+      st.className='step'+(state.stepDone[key]?' complete':'');
+      st.innerHTML = `
+        <label class="step-check"><input type="checkbox" data-wk="${wi}-${si}" ${state.stepDone[key]?'checked':''}></label>
+        <div class="step-body">
+          <div class="step-head"><span class="step-idx">STEP ${si+1}</span><span class="step-title">${s.title}</span></div>
+          <div class="what">${s.what}</div>
+          <div class="how">${s.how}</div>
+          <div class="ok">✅ 怎么验证：${s.ok}</div>
+          ${s.code?`<button class="try" data-code='${encodeURIComponent(s.code)}'>▶ 在实验室运行这段代码</button>`:''}
+        </div>`;
+      st.querySelector('input').addEventListener('change', e=>{
+        state.stepDone[key]=e.target.checked; st.classList.toggle('complete',e.target.checked);
+        touchToday(); refreshAll();
+      });
+      st.querySelectorAll('.try').forEach(b=>{
+        b.addEventListener('click',()=>{
+          openLab(encodeURIComponent(b.dataset.code), w.t+' · '+s.title);
+        });
+      });
+      stepsBox.appendChild(st);
+    });
+    art.querySelector('.week-top').addEventListener('click',()=>art.classList.toggle('open'));
+    box.appendChild(art);
+  });
+}
+
+/* ============================================================
+   渲染：今日打卡
+   ============================================================ */
+function renderToday(){
+  const box = $('#todayItems'); box.innerHTML='';
+  // 收集所有未完成步骤，按周/步骤顺序取前 5
+  const pending=[];
+  WEEKS.forEach((w,wi)=>w.steps.forEach((s,si)=>{
+    if(!state.stepDone[wi+'-'+si]) pending.push({wk:w.n, wi, si, t:s.title});
+  }));
+  if(pending.length===0){
+    box.innerHTML='<div class="empty">🎉 所有步骤都完成了！去代码实验室或项目看板看看吧。</div>';
+  } else {
+    pending.slice(0,5).forEach(p=>{
+      const key=p.wi+'-'+p.si;
+      const item=document.createElement('div'); item.className='today-item';
+      item.innerHTML=`<input type="checkbox" data-wk="${key}"><div><span class="wk">第 ${p.wk} 周</span><span class="t">${p.t}</span></div>`;
+      item.querySelector('input').addEventListener('change',e=>{
+        state.stepDone[key]=e.target.checked; touchToday(); refreshAll();
+      });
+      box.appendChild(item);
+    });
+  }
+  // 连续天数
+  const streak=calcStreak(); $('#streakBig').textContent=streak;
+  // 本周进度
+  const planWk = Math.min(Math.floor(stepDoneCount()/5)+1, 10);
+  const w = WEEKS[planWk-1];
+  const done = w.steps.filter((_,si)=>state.stepDone[(planWk-1)+'-'+si]).length;
+  $('#weekBig').textContent=Math.round(done/w.steps.length*100)+'%';
+  $('#weekBigSub').textContent='第 '+planWk+' 周 · '+w.t;
+  // 近 7 天横条
+  const grid=$('#streakGrid'); grid.innerHTML='';
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const p=n=>String(n).padStart(2,'0');
+    const key=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+    const on=state.days[key]!=null;
+    grid.insertAdjacentHTML('beforeend',`<span class="${on?'on':''}"><span class="d">${d.getDate()}</span></span>`);
+  }
+}
+
+/* ============================================================
+   渲染：项目看板
+   ============================================================ */
+function renderBoard(){
+  const box=$('#board'); box.innerHTML='';
+  BOARD.forEach((col,ci)=>{
+    const done=col.tasks.filter((_,ti)=>state.boardDone[ci+'-'+ti]).length;
+    const pct=Math.round(done/col.tasks.length*100);
+    const div=document.createElement('div'); div.className='col';
+    div.innerHTML=`<div class="col-head"><h3>${col.title}</h3><span class="pct">${done}/${col.tasks.length} · ${pct}%</span></div>
+      <div class="col-body"><div class="inline-bar"></div></div>`;
+    const bar=div.querySelector('.inline-bar');
+    bar.style.height='6px';bar.style.background='var(--paper-2)';bar.style.borderRadius='4px';bar.style.marginTop='12px';bar.style.overflow='hidden';
+    bar.innerHTML=`<i style="display:block;height:100%;width:${pct}%;background:var(--teal);transition:width .4s"></i>`;
+    const body=div.querySelector('.col-body');
+    col.tasks.forEach((ta,ti)=>{
+      const key=ci+'-'+ti;
+      const t=document.createElement('div'); t.className='b-task';
+      t.innerHTML=`<input type="checkbox" data-b="${key}" ${state.boardDone[key]?'checked':''}><div><div class="t">${ta.t}</div><div class="d">${ta.d}</div></div>`;
+      t.querySelector('input').addEventListener('change',e=>{
+        state.boardDone[key]=e.target.checked; save(); refreshAll();
+      });
+      body.appendChild(t);
+    });
+    box.appendChild(div);
+  });
+}
+
+/* ============================================================
+   概述 + 导航
+   ============================================================ */
+function refreshAll(){
+  const sDone=stepDoneCount(), sTotal=stepTotal();
+  $('#ovTodo').textContent = state.days[todayStr()]||0;
+  $('#ovStreak').textContent = calcStreak();
+  $('#ovSteps').textContent = `${sDone}/${sTotal}`;
+  $('#ovStepsBar').style.width = Math.round(sDone/sTotal*100)+'%';
+  const bDone=boardDoneCount(), bTotal=boardTotal();
+  $('#ovProject').textContent = Math.round(bDone/bTotal*100)+'%';
+  $('#ovProjectBar').style.width = Math.round(bDone/bTotal*100)+'%';
+  renderToday();
+}
+document.querySelectorAll('#nav button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    $('#view-'+b.dataset.view).classList.add('active');
+  });
+});
+
+/* ============================================================
+   代码实验室（Pyodide）
+   ============================================================ */
+let pyodide=null;
+const edTitle=$('#edTitle'), runBtn=$('#runBtn');
+const PRESETS=[
+  {n:"Hello", code:"print('你好，Python！')\na = 2; b = 3\nprint(f'{a} + {b} = {a+b}')"},
+  {n:"变量与类型", code:"name='上海'\nprice=68000\nprint(type(name), type(price))\nprint(f'{name}二手房均价约 {price} 元/㎡')"},
+  {n:"判断与循环", code:"for i in range(1,6):\n    if i%2==0:\n        print(i, '是偶数')\n    else:\n        print(i, '是奇数')"},
+  {n:"列表与字典", code:"areas=['浦东','静安','徐汇']\navg=[6.8,10.5,9.2]\nfor a,p in zip(areas,avg):\n    print(f'{a} 均价 {p} 万/㎡')"},
+  {n:"函数", code:"def avg_price(areas, prices):\n    return dict(zip(areas, prices))\nm=avg_price(['浦东','静安'],[6.8,10.5])\nprint(m)"},
+  {n:"pandas", code:"import pandas as pd\ndf=pd.DataFrame({'区域':['浦东','静安','徐汇'],'均价':[6.8,10.5,9.2]})\nprint(df)\nprint('均价最高：', df.loc[df['均价'].idxmax(),'区域'])"},
+  {n:"matplotlib", code:"import matplotlib.pyplot as plt\nplt.rcParams['font.sans-serif']=['SimHei']\nplt.bar(['浦东','静安','徐汇'],[6.8,10.5,9.2],color='#d6452f')\nplt.title('各区均价')\nplt.show()\nprint('图表已绘制')"}
+];
+function openLab(codeEnc, title){
+  // 切到实验室视图
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelector('#nav button[data-view="lab"]').classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $('#view-lab').classList.add('active');
+  $('#codeInput').value = decodeURIComponent(codeEnc);
+  $('#edTitle').textContent = title||'main.py';
+}
+/* 渲染预设按钮 */
+const presetRow=$('#presetRow');
+PRESETS.forEach(p=>{
+  const b=document.createElement('button'); b.className='preset-btn'; b.textContent=p.n;
+  b.addEventListener('click',()=>{ $('#codeInput').value=p.code; $('#edTitle').textContent=p.n+'.py'; });
+  presetRow.appendChild(b);
+});
+/* 运行 */
+runBtn.addEventListener('click', async ()=>{
+  if(!pyodide){ toast('Python 引擎还未就绪，请稍候'); return; }
+  const out=$('#output'); out.className=''; out.textContent='运行中…';
+  try{
+    // 捕获 stdout
+    pyodide.setStdout({batched: t => out.textContent += t});
+    pyodide.setStderr({batched: t => out.textContent += t});
+    out.textContent='';
+    await pyodide.loadPackagesFromImports($('#codeInput').value);
+    await pyodide.runPythonAsync($('#codeInput').value);
+    out.classList.add('ok');
+    if(!out.textContent.trim()) out.textContent='（无输出，程序运行成功）';
+  }catch(e){
+    out.textContent = '运行出错：\n' + (e.message||e);
+    out.classList.add('err');
+  }
+});
+/* 加载 Pyodide */
+async function initPyodide(){
+  const dot=$('#pydot'), st=$('#pystatus');
+  dot.className='pydot loading'; st.textContent='正在加载 Python 引擎（首次约 20-40 秒）…';
+  try{
+    pyodide = await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});
+    dot.className='pydot ok'; st.textContent='Python 引擎已就绪';
+    runBtn.disabled=false;
+    toast('Python 引擎就绪！可以开始写代码了');
+  }catch(e){
+    dot.className='pydot'; st.textContent='引擎加载失败（需联网）';
+    toast('Python 引擎加载失败，请检查网络后刷新');
+  }
+}
+initPyodide();
+
+/* ============================================================
+   启动
+   ============================================================ */
+renderWeeks(); renderBoard(); refreshAll();
+</script>
+</body>
+</html>
