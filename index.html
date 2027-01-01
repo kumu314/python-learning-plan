@@ -599,12 +599,13 @@ const BOARD = [
 const KEY = 'sh_py_v2';
 let state = load();
 function load(){
-  try{ return JSON.parse(localStorage.getItem(KEY)) || defaultState(); }
+  try{ return hydrate(JSON.parse(localStorage.getItem(KEY)),localDayKey(new Date())); }
   catch(e){ return defaultState(); }
 }
 function defaultState(){
   return {
     stepDone: {},        // "周-步骤" -> true
+    stepDates: {},       // 已知步骤的实际完成日，不依据累计数倒推
     boardDone: {},       // "列-任务" -> true
     days: {},            // "YYYY-MM-DD" -> 完成数
     lastDate: null
@@ -616,10 +617,38 @@ function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
    工具
    ============================================================ */
 const $ = s => document.querySelector(s);
-const todayStr = () => {
-  const d = new Date(); const p=n=>String(n).padStart(2,'0');
-  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
-};
+/* BEGIN progress accounting */
+function localDayKey(d){
+  const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function hydrate(st,day){
+  if(!st||typeof st!=='object'||!st.stepDone||!st.boardDone||!st.days)return defaultState();
+  if(!st.stepDates){
+    // Older daily values were lifetime totals. Preserve earlier activity dates for
+    // streaks, but do not pretend to know which old steps were completed today.
+    st.stepDates={};
+    delete st.days[day];
+  }
+  return st;
+}
+function recordStep(st,key,done,day){
+  if(Boolean(st.stepDone[key])===done)return;
+  const oldDay=st.stepDates[key];
+  if(oldDay){
+    st.days[oldDay]=Math.max(0,(st.days[oldDay]||0)-1);
+    if(!st.days[oldDay])delete st.days[oldDay];
+    delete st.stepDates[key];
+  }
+  st.stepDone[key]=done;
+  if(done){st.stepDates[key]=day;st.days[day]=(st.days[day]||0)+1;st.lastDate=day;}
+}
+function activeWeek(weeks,done){
+  const i=weeks.findIndex((week,wi)=>week.steps.some((_,si)=>!done[wi+'-'+si]));
+  return i<0?weeks.length-1:i;
+}
+/* END progress accounting */
+const todayStr=()=>localDayKey(new Date());
 function toast(msg){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2200);
@@ -650,13 +679,6 @@ function calcStreak(){
   }
   return streak;
 }
-/* 登记今天完成 */
-function touchToday(){
-  state.days[todayStr()] = stepDoneCount();
-  state.lastDate = todayStr();
-  save();
-}
-
 /* ============================================================
    渲染：周计划（原子步骤）
    ============================================================ */
@@ -694,8 +716,8 @@ function renderWeeks(){
           ${s.code?`<button class="try" data-code='${encodeURIComponent(s.code)}'>▶ 在实验室运行这段代码</button>`:''}
         </div>`;
       st.querySelector('input').addEventListener('change', e=>{
-        state.stepDone[key]=e.target.checked; st.classList.toggle('complete',e.target.checked);
-        touchToday(); refreshAll();
+        recordStep(state,key,e.target.checked,todayStr()); st.classList.toggle('complete',e.target.checked);
+        save(); refreshAll();
       });
       st.querySelectorAll('.try').forEach(b=>{
         b.addEventListener('click',()=>{
@@ -727,7 +749,7 @@ function renderToday(){
       const item=document.createElement('div'); item.className='today-item';
       item.innerHTML=`<input type="checkbox" data-wk="${key}"><div><span class="wk">第 ${p.wk} 周</span><span class="t">${p.t}</span></div>`;
       item.querySelector('input').addEventListener('change',e=>{
-        state.stepDone[key]=e.target.checked; touchToday(); refreshAll();
+        recordStep(state,key,e.target.checked,todayStr()); save(); renderWeeks(); refreshAll();
       });
       box.appendChild(item);
     });
@@ -735,7 +757,7 @@ function renderToday(){
   // 连续天数
   const streak=calcStreak(); $('#streakBig').textContent=streak;
   // 本周进度
-  const planWk = Math.min(Math.floor(stepDoneCount()/5)+1, 10);
+  const planWk = activeWeek(WEEKS,state.stepDone)+1;
   const w = WEEKS[planWk-1];
   const done = w.steps.filter((_,si)=>state.stepDone[(planWk-1)+'-'+si]).length;
   $('#weekBig').textContent=Math.round(done/w.steps.length*100)+'%';
